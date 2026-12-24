@@ -5,30 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>نظام المنح والسلف – بيدكو</title>
 <style>
-html,body{margin:0;height:100%;background:#faf7f0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
-iframe{border:0;width:100%;height:100vh;height:100dvh;display:block}
-.fb{display:none;position:fixed;inset:0;align-items:center;justify-content:center;text-align:center;padding:24px}
-.fb a{display:inline-block;margin-top:16px;background:#c9a13b;color:#1b1712;padding:16px 28px;border-radius:12px;font-size:18px;font-weight:700;text-decoration:none}
+html,body{margin:0;min-height:100%;background:#faf7f0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#1b1712}
+#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+#ld .sp{width:42px;height:42px;border:4px solid #e8dfc9;border-top-color:#c9a13b;border-radius:50%;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+#ld a{display:inline-block;background:#c9a13b;color:#1b1712;padding:14px 24px;border-radius:12px;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
-<!-- رابط السيستم في السطر اللي فيه APP_URL تحت -->
+<div id="ld"><div class="sp"></div><div>جارٍ تحميل السيستم…</div></div>
 <script>
+/* رابط السيستم (Web app URL اللي آخره /exec) */
 const APP_URL = "https://script.google.com/macros/s/AKfycbyICRkiaxeBllcoMJF8OtYwrOhGlQBE7uz6IatKr39YbySuRm2cfYD4TR6kwDB3TS8p/exec";
 
-// على الموبايل: بنفتح السيستم مباشرة (المتصفحات على الموبايل بتمنع صفحات جوجل جوه إطار، فبتطلع صغيرة أو مش شغالة)
-// على الكمبيوتر: بيفضل جوه الصفحة دي عادي
-const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-if (mobile) {
-  location.replace(APP_URL);
-} else {
-  document.write('<iframe src="' + APP_URL + '" allow="clipboard-write; camera" title="نظام المنح والسلف"></iframe>');
-}
-</script>
-<div class="fb" id="fb"><div>جارٍ فتح السيستم…<br><a id="go">افتح السيستم</a></div></div>
-<script>
-document.getElementById('go').href = APP_URL;
-if (mobile) document.getElementById('fb').style.display = 'flex';
+/* الصفحة دي بتجيب السيستم من جوجل وتعرضه هنا مباشرة (من غير إطار)،
+   فالرابط يفضل github.io ويشتغل على الموبايل والكمبيوتر */
+fetch(APP_URL + "?raw=1", { cache: "no-store", redirect: "follow" })
+  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(function (html) {
+    if (html.indexOf("<html") < 0) throw new Error("bad");
+    html = html.replace(/<head>/i, "<head><script>window.API_URL=" + JSON.stringify(APP_URL) + ";<\/script>");
+    document.open(); document.write(html); document.close();
+  })
+  .catch(function () {
+    document.getElementById("ld").innerHTML =
+      '<div>مقدرناش نحمّل السيستم دلوقتي.<br>اتأكد من الإنترنت وجرّب تاني، أو افتحه مباشرة:</div>' +
+      '<a href="' + APP_URL + '">افتح السيستم</a>';
+  });
 </script>
 </body>
 </html>
